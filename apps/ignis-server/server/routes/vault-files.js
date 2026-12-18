@@ -63,8 +63,13 @@ function serveVaultFile(req, res, next) {
 
   // Rewrite req.url to strip the vault ID prefix, then serve statically
   req.url = "/" + segments.join("/");
-  // don't serve index.html for directories
-  express.static(vaultPath, { index: false })(req, res, next);
+  // don't serve index.html for directories; allow dotfiles (e.g. .obsidian/plugins assets)
+  // since resolveRequestedPath already enforces vault containment
+  express.static(vaultPath, { index: false, dotfiles: "allow" })(
+    req,
+    res,
+    next,
+  );
 }
 
 module.exports = serveVaultFile;

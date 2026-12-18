@@ -23,6 +23,13 @@ fs.mkdirSync(LINKED_VAULT_TARGET);
 fs.writeFileSync(path.join(LINKED_VAULT_TARGET, "b.md"), "elsewhere");
 fs.mkdirSync(path.join(VAULT, "notes"), { recursive: true });
 fs.writeFileSync(path.join(VAULT, "notes", "a.md"), "inside");
+fs.mkdirSync(path.join(VAULT, ".obsidian", "plugins", "demo", "assets"), {
+  recursive: true,
+});
+fs.writeFileSync(
+  path.join(VAULT, ".obsidian", "plugins", "demo", "assets", "worker.js"),
+  "self.ok = true;",
+);
 fs.writeFileSync(path.join(OUTSIDE, "secret.txt"), "outside");
 
 // Symlink creation needs privilege or Developer Mode on Windows.
@@ -32,6 +39,11 @@ try {
   fs.symlinkSync(
     path.join(OUTSIDE, "secret.txt"),
     path.join(VAULT, "escape.txt"),
+    "file",
+  );
+  fs.symlinkSync(
+    path.join(OUTSIDE, "secret.txt"),
+    path.join(VAULT, ".obsidian", "escape.txt"),
     "file",
   );
   fs.symlinkSync(OUTSIDE, path.join(VAULT, "escapedir"), "dir");
@@ -82,6 +94,15 @@ describe("/vault-files", () => {
 
     expect(res.status).toBe(200);
     expect(await res.text()).toBe("inside");
+  });
+
+  it("serves plugin assets under dotfile directories like .obsidian", async () => {
+    const res = await fetch(
+      `${base}/${VAULT_ID}/.obsidian/plugins/demo/assets/worker.js`,
+    );
+
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe("self.ok = true;");
   });
 
   it("serves a file from a vault whose ID is percent-encoded in the URL", async () => {
@@ -135,6 +156,16 @@ describe("/vault-files", () => {
     "refuses a file symlink that points outside the vault",
     async () => {
       const res = await fetch(`${base}/${VAULT_ID}/escape.txt`);
+
+      expect(res.status).toBe(403);
+      expect(await res.text()).not.toContain("outside");
+    },
+  );
+
+  it.skipIf(!canSymlink)(
+    "refuses a dotfile symlink that points outside the vault",
+    async () => {
+      const res = await fetch(`${base}/${VAULT_ID}/.obsidian/escape.txt`);
 
       expect(res.status).toBe(403);
       expect(await res.text()).not.toContain("outside");
