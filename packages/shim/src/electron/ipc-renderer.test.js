@@ -96,6 +96,17 @@ describe("the plugin-script-root channel", () => {
   });
 });
 
+describe("the file-url channel", () => {
+  it("returns an absolute URL with the page origin and encoded vault ID", () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    window.__currentVaultId = "My Vault";
+
+    expect(ipcRenderer.sendSync("file-url")).toBe(
+      "https://ignis.test/vault-files/My%20Vault/",
+    );
+  });
+});
+
 describe("the adblock channels", () => {
   it("answer Obsidian's defaults and keep values sent to them", () => {
     vi.spyOn(console, "log").mockImplementation(() => {});

@@ -65,8 +65,19 @@ const syncHandlers = {
     return window.__obsidianTerms || null;
   },
 
-  "file-url": () =>
-    "/vault-files/" + encodeURIComponent(window.__currentVaultId || "") + "/",
+  "file-url": () => {
+    const origin =
+      window.location?.origin && window.location.origin !== "null"
+        ? window.location.origin
+        : "";
+
+    return (
+      origin +
+      "/vault-files/" +
+      encodeURIComponent(window.__currentVaultId || "") +
+      "/"
+    );
+  },
 
   "disable-update": () => true,
   update: () => "",
