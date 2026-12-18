@@ -87,6 +87,7 @@ function getVaultPath(id) {
 }
 
 module.exports = {
+  host: process.env.HOST?.trim() || undefined,
   port: process.env.PORT || 8080,
   vaultRoot,
   dataRoot,

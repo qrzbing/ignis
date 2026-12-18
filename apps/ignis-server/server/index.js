@@ -131,8 +131,13 @@ app.use(express.static(path.join(REPO_ROOT, "packages", "shim", "dist")));
 
 app.use(express.static(config.obsidianAssetsPath));
 
-const server = app.listen(config.port, async () => {
-  console.log(`[ignis] Server running on http://localhost:${config.port}`);
+const onListen = async () => {
+  const displayHost = config.host
+    ? config.host.includes(":")
+      ? `[${config.host}]`
+      : config.host
+    : "localhost";
+  console.log(`[ignis] Server running on http://${displayHost}:${config.port}`);
   console.log(`[ignis] Vault root: ${config.vaultRoot}`);
   console.log(`[ignis] Vaults: ${Object.keys(config.vaults).join(", ")}`);
 
@@ -156,7 +161,11 @@ const server = app.listen(config.port, async () => {
   bootstrapCache
     .warmUp()
     .catch((e) => console.warn("[bootstrap] warm-up error:", e.message));
-});
+};
+
+const server = config.host
+  ? app.listen(config.port, config.host, onListen)
+  : app.listen(config.port, onListen);
 
 const wss = setupWebSocket(server, {
   getVaultPath: config.getVaultPath,

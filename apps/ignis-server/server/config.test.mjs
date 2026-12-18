@@ -149,3 +149,22 @@ describe("dev flags", () => {
     expect(config.devForceReadingView).toBe(true);
   });
 });
+
+describe("host", () => {
+  afterEach(() => {
+    delete process.env.HOST;
+  });
+
+  it("is undefined when HOST is unset or blank", () => {
+    delete process.env.HOST;
+    expect(loadConfig().host).toBeUndefined();
+
+    process.env.HOST = "   ";
+    expect(loadConfig().host).toBeUndefined();
+  });
+
+  it("reads and trims HOST when set", () => {
+    process.env.HOST = " 127.0.0.1 ";
+    expect(loadConfig().host).toBe("127.0.0.1");
+  });
+});
